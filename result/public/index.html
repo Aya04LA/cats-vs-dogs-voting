@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cats vs Dogs - Results</title>
     <style>
         * {
@@ -9,7 +10,7 @@
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -19,7 +20,7 @@
             justify-content: center;
             padding: 20px;
         }
-        
+
         .container {
             background: white;
             border-radius: 20px;
@@ -28,93 +29,87 @@
             max-width: 700px;
             width: 100%;
         }
-        
+
         h1 {
             color: #333;
             text-align: center;
             margin-bottom: 40px;
             font-size: 2.5em;
         }
-        
+
         .results {
             margin-bottom: 30px;
         }
-        
+
         .result-item {
             margin-bottom: 30px;
         }
-        
+
         .result-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 10px;
         }
-        
+
         .result-label {
             font-size: 1.5em;
             font-weight: bold;
             color: #333;
         }
-        
+
         .result-count {
             font-size: 1.8em;
             font-weight: bold;
         }
-        
-        .result-bar {
-            height: 60px;
+
+        .track {
+            background: #eceff3;
             border-radius: 10px;
-            transition: width 0.5s ease;
-            display: flex;
-            align-items: center;
-            padding: 0 20px;
-            font-size: 1.5em;
-            position: relative;
             overflow: hidden;
         }
-        
+
+        .result-bar {
+            height: 40px;
+            width: 0;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
         .result-bar.cats {
             background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
         }
-        
+
         .result-bar.dogs {
             background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
         }
-        
-        .percentage {
-            position: absolute;
-            right: 20px;
-            font-weight: bold;
-            color: #333;
-        }
-        
+
         .total {
             text-align: center;
             padding: 20px;
             background: #f8f9fa;
             border-radius: 10px;
             font-size: 1.2em;
-            color: #666;
-            margin-bottom: 20px;
+            color: #555;
+            margin-bottom: 30px;
         }
-        
+
         .vote-link {
             display: block;
             text-align: center;
             padding: 15px;
-            background: #667eea;
+            background: #4f5fc9;
             color: white;
             text-decoration: none;
             border-radius: 10px;
             font-weight: bold;
             transition: background 0.3s ease;
         }
-        
+
         .vote-link:hover {
-            background: #5568d3;
+            background: #3f4eb3;
         }
-        
+
         .live-indicator {
             display: inline-block;
             width: 10px;
@@ -124,7 +119,34 @@
             margin-right: 8px;
             animation: pulse 2s infinite;
         }
-        
+
+        .offline .live-indicator {
+            background: #b91c1c;
+            animation: none;
+        }
+
+        .offline .results {
+            opacity: 0.5;
+        }
+
+        .vote-link:focus-visible {
+            outline: 3px solid #333;
+            outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+        }
+
         @keyframes pulse {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.5; }
@@ -132,72 +154,75 @@
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1><span class="live-indicator"></span>Live Results</h1>
-        
-        <div class="total">
-            Total Votes: <strong id="total-votes">0</strong>
-        </div>
-        
+    <div class="container" id="page">
+        <h1><span class="live-indicator" aria-hidden="true"></span><span id="title">Live Results</span></h1>
+
+        <!-- role=status: a screen reader announces it when the text changes -->
+        <p class="total" id="summary" role="status">Loading…</p>
+
         <div class="results">
             <div class="result-item">
                 <div class="result-header">
-                    <span class="result-label">🐱 Cats</span>
-                    <span class="result-count" id="cats-count">0</span>
+                    <span class="result-label"><span aria-hidden="true">🐱</span> Cats</span>
+                    <span class="result-count" id="cats-count">–</span>
                 </div>
-                <div class="result-bar cats" id="cats-bar">
-                    <span class="percentage" id="cats-percent">0%</span>
-                </div>
+                <div class="track"><div class="result-bar cats" id="cats-bar"></div></div>
             </div>
-            
+
             <div class="result-item">
                 <div class="result-header">
-                    <span class="result-label">🐶 Dogs</span>
-                    <span class="result-count" id="dogs-count">0</span>
+                    <span class="result-label"><span aria-hidden="true">🐶</span> Dogs</span>
+                    <span class="result-count" id="dogs-count">–</span>
                 </div>
-                <div class="result-bar dogs" id="dogs-bar">
-                    <span class="percentage" id="dogs-percent">0%</span>
-                </div>
+                <div class="track"><div class="result-bar dogs" id="dogs-bar"></div></div>
             </div>
         </div>
-        
-        <a href="https://natural-laughter-production-6e45.up.railway.app" class="vote-link">← Back to Voting</a>
+
+        <a href="/vote" class="vote-link">← Back to voting</a>
     </div>
-    
+
     <script>
-        // Get vote URL from environment
-        const voteUrl = '%VOTE_URL%';
-        if (voteUrl && voteUrl !== '%VOTE_URL%') {
-            document.getElementById('vote-link').href = voteUrl;
+        const get = id => document.getElementById(id);
+        let shown = false;
+
+        /** Only touches the page when the text changed, so screen readers don't repeat it. */
+        function setText(id, text) {
+            if (get(id).textContent !== text) get(id).textContent = text;
         }
-        
-        function updateResults() {
-            fetch('/api/results')
-                .then(response => response.json())
-                .then(data => {
-                    const cats = data.a || 0;
-                    const dogs = data.b || 0;
-                    const total = cats + dogs;
-                    
-                    document.getElementById('total-votes').textContent = total;
-                    document.getElementById('cats-count').textContent = cats;
-                    document.getElementById('dogs-count').textContent = dogs;
-                    
-                    const catsPercent = total > 0 ? Math.round((cats / total) * 100) : 0;
-                    const dogsPercent = total > 0 ? Math.round((dogs / total) * 100) : 0;
-                    
-                    document.getElementById('cats-percent').textContent = catsPercent + '%';
-                    document.getElementById('dogs-percent').textContent = dogsPercent + '%';
-                    
-                    document.getElementById('cats-bar').style.width = catsPercent + '%';
-                    document.getElementById('dogs-bar').style.width = dogsPercent + '%';
-                })
-                .catch(error => console.error('Error fetching results:', error));
+
+        /** One decimal, but never "100%" or "0%" while the other side has votes. */
+        function percent(part, total) {
+            if (part === 0 || part === total) return part === 0 ? '0%' : '100%';
+            return Math.min(99.9, Math.max(0.1, part / total * 100)).toFixed(1).replace('.0', '') + '%';
         }
-        
-        // Update immediately and then every 2 seconds
+
+        function show(name, votes, total) {
+            setText(`${name}-count`, total ? `${votes.toLocaleString('en')} · ${percent(votes, total)}` : '0');
+            get(`${name}-bar`).style.width = total ? `${votes / total * 100}%` : '0';
+        }
+
+        async function updateResults() {
+            try {
+                const response = await fetch('/api/results', { signal: AbortSignal.timeout(5000) });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const { a: cats, b: dogs } = await response.json();
+                const total = cats + dogs;
+                show('cats', cats, total);
+                show('dogs', dogs, total);
+                setText('summary', total ? `Total votes: ${total.toLocaleString('en')}` : 'No votes yet. Be the first!');
+                setText('title', 'Live Results');
+                get('page').classList.remove('offline');
+                shown = true;
+            } catch (error) {
+                console.warn('Results unavailable:', error.message);
+                setText('title', 'Results');
+                setText('summary', 'Results are not available right now. Trying again…' + (shown ? ' These are the last known numbers.' : ''));
+                get('page').classList.add('offline');
+            }
+            setTimeout(updateResults, 2000);
+        }
+
         updateResults();
-        setInterval(updateResults, 2000);
     </script>
 </body>
 </html>

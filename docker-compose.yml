@@ -5,6 +5,11 @@ services:
       - "8082:80"
     environment:
       PORT: 80
+      RESULT_URL: ${RESULT_URL:-http://localhost:8081}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost/healthz', timeout=3)"]
+      interval: 5s
+      retries: 10
     depends_on:
       redis:
         condition: service_healthy
@@ -20,6 +25,11 @@ services:
     environment:
       PORT: 80
       DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-votes}
+      VOTE_URL: ${VOTE_URL:-http://localhost:8082}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 5s
+      retries: 10
     depends_on:
       db:
         condition: service_healthy
@@ -42,11 +52,14 @@ services:
     restart: unless-stopped
 
   redis:
-    image: redis:alpine
+    image: redis:7-alpine
+    command: redis-server --appendonly yes # keeps queued votes across a restart
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       retries: 10
+    volumes:
+      - redis-data:/data
     networks:
       - back-tier
     restart: unless-stopped
@@ -69,7 +82,9 @@ services:
 
 volumes:
   db-data:
+  redis-data:
 
 networks:
   front-tier:
   back-tier:
+    internal: true # these containers cannot reach the internet, and nothing outside can reach them by a published port

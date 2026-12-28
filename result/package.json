@@ -1,6 +1,7 @@
 {
   "name": "result-app",
   "version": "1.0.0",
+  "private": true,
   "description": "Results display for cats vs dogs voting",
   "main": "server.js",
   "scripts": {
